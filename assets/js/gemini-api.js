@@ -43,43 +43,23 @@ class GeminiAPIService {
 다음 사용자의 질문에 ISTP 전문가로서 친근하고 도움이 되는 답변을 해주세요:`;
   }
 
-  // API 키 유효성 검사
+  // Netlify Function 사용시 API 키 검증 불필요
   validateApiKey() {
-    return this.apiKey && this.apiKey.length > 0 && !this.apiKey.includes('your-api-key');
+    // Netlify Function을 통해 호출하므로 항상 true 반환
+    // 실제 API 키는 서버 환경변수에서 관리됨
+    return true;
   }
 
-  // 제미나이 API 호출
+  // Netlify Function을 통한 안전한 API 호출
   async callGeminiAPI(userMessage) {
-    if (!this.validateApiKey()) {
-      throw new Error('API_KEY_MISSING');
-    }
-
     const requestData = {
-      contents: [{
-        parts: [{
-          text: `${this.systemPrompt}\n\n사용자 질문: "${userMessage}"`
-        }]
-      }],
-      generationConfig: {
-        temperature: CONFIG.API.TEMPERATURE,
-        topK: 40,
-        topP: 0.95,
-        maxOutputTokens: CONFIG.API.MAX_TOKENS,
-      },
-      safetySettings: [
-        {
-          category: "HARM_CATEGORY_HARASSMENT",
-          threshold: "BLOCK_MEDIUM_AND_ABOVE"
-        },
-        {
-          category: "HARM_CATEGORY_HATE_SPEECH", 
-          threshold: "BLOCK_MEDIUM_AND_ABOVE"
-        }
-      ]
+      message: userMessage,
+      systemPrompt: this.systemPrompt
     };
 
     try {
-      const response = await fetch(`${this.baseUrl}?key=${this.apiKey}`, {
+      // Netlify Function 호출 (/api/chat -> /.netlify/functions/chat)
+      const response = await fetch('/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -87,28 +67,28 @@ class GeminiAPIService {
         body: JSON.stringify(requestData)
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(`API_ERROR: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+        throw new Error(`API_ERROR: ${response.status} - ${data.message || 'Unknown error'}`);
       }
 
-      const data = await response.json();
-      
-      if (!data.candidates || data.candidates.length === 0) {
+      if (!data.success) {
         throw new Error('NO_RESPONSE_GENERATED');
       }
 
-      const generatedText = data.candidates[0].content.parts[0].text;
       this.requestCount++;
       
       return {
         success: true,
-        response: generatedText,
-        requestCount: this.requestCount
+        response: data.response,
+        requestCount: this.requestCount,
+        timestamp: data.timestamp,
+        usage: data.usage
       };
 
     } catch (error) {
-      Utils.error('Gemini API Error:', error);
+      Utils.error('Netlify Function Error:', error);
       throw error;
     }
   }
@@ -116,20 +96,20 @@ class GeminiAPIService {
   // 메인 응답 생성 함수
   async generateResponse(userMessage) {
     try {
-      // API가 사용 가능한 경우 실제 API 호출
-      if (this.validateApiKey() && !CONFIG.DEBUG.ENABLE_API_MOCK) {
-        Utils.log('Using real Gemini API');
+      // 개발/테스트 모드가 아닌 경우 Netlify Function 사용
+      if (!CONFIG.DEBUG.ENABLE_API_MOCK) {
+        Utils.log('Using Netlify Function (Gemini API)');
         return await this.callGeminiAPI(userMessage);
       } else {
-        // 모의 응답 시스템 사용
-        Utils.log('Using mock response system');
+        // 개발/테스트용 모의 응답 시스템 사용
+        Utils.log('Using mock response system (development mode)');
         return await this.generateMockResponse(userMessage);
       }
     } catch (error) {
       Utils.error('Response generation failed:', error);
       
       // 오류 발생 시 모의 응답으로 폴백
-      if (error.message.includes('API_KEY_MISSING') || error.message.includes('API_ERROR')) {
+      if (error.message.includes('API_ERROR') || error.message.includes('fetch')) {
         Utils.log('Falling back to mock response due to API issue');
         return await this.generateMockResponse(userMessage);
       }

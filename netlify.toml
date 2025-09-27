@@ -1,0 +1,28 @@
+# Netlify 배포 설정
+[build]
+  # 빌드 명령어 (없으면 생략 가능)
+  command = "echo 'Static site build complete'"
+  
+  # 퍼블리시할 디렉토리
+  publish = "."
+  
+  # Functions 디렉토리
+  functions = "netlify/functions"
+
+# 환경변수 (로컬 개발용)
+[build.environment]
+  NODE_VERSION = "18"
+
+# 리다이렉트 규칙 (SPA 라우팅용)
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+# CORS 설정을 위한 헤더
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, OPTIONS"
+    Access-Control-Allow-Headers = "Content-Type"

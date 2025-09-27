@@ -881,7 +881,7 @@ ISTP는 논리적 실용주의자로, 실용적이고 문제 해결 능력이 �
                     await this.simulateLoading();
                     
                     // API 호출
-                    const answer = await getGeminiResponse(question, this.chatbotGender);
+                    const answer = await (window.getGeminiResponse ? window.getGeminiResponse(question, this.chatbotGender) : (async ()=>{ return '일시적으로 응답을 생성할 수 없습니다. 잠시 후 다시 시도해주세요.'; })());
                     
                     // 답변 표시
                     this.showAnswer(question, answer);

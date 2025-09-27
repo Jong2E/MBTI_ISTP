@@ -657,6 +657,27 @@
     <script src="../assets/js/personalization.js"></script>
     <script src="../assets/js/gemini-api.js"></script>
     <script>
+        // Gemini API 호출 함수
+        async function getGeminiResponse(message, userGender) {
+            try {
+                if (window.GeminiAPI) {
+                    const result = await window.GeminiAPI.generateResponse(message);
+                    return result.response;
+                } else {
+                    throw new Error('GeminiAPI not initialized');
+                }
+            } catch (error) {
+                console.error('Gemini API Error:', error);
+                // 폴백 응답
+                return `안녕하세요! 😊 ISTP에 대해 궁금한 것이 있으시면 언제든 물어보세요. 
+                
+현재 일시적으로 AI 서비스에 문제가 있어 간단한 응답을 드리고 있습니다. 곧 정상화될 예정입니다.
+
+ISTP는 논리적 실용주의자로, 실용적이고 문제 해결 능력이 뛰어난 성격 유형입니다! 🔧`;
+            }
+        }
+    </script>
+    <script>
         class ISTPWishService {
             constructor() {
                 this.chatbotGender = localStorage.getItem('userGender') || 'male';

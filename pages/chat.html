@@ -652,6 +652,30 @@
     </div>
 
     <!-- JavaScript -->
+    <script>
+        // 필수 CONFIG와 Utils 정의 (인라인)
+        const CONFIG = {
+            DEBUG: {
+                ENABLE_API_MOCK: false,
+                ENABLE_CONSOLE_LOG: true
+            }
+        };
+        
+        const Utils = {
+            log: (...args) => {
+                if (CONFIG.DEBUG.ENABLE_CONSOLE_LOG) {
+                    console.log('[ISTP Bot]', ...args);
+                }
+            },
+            error: (...args) => {
+                console.error('[ISTP Bot Error]', ...args);
+            }
+        };
+        
+        // 전역 변수로 설정
+        window.CONFIG = CONFIG;
+        window.Utils = Utils;
+    </script>
     <script src="../assets/js/config.js"></script>
     <script src="../assets/js/istp-knowledge-base.js"></script>
     <script src="../assets/js/personalization.js"></script>

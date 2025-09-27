@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ISTP 상담 - 무엇이든 질문하세요</title>
-<parameter name="description" content="ISTP에 대한 궁금한 점을 자유롭게 질문해보세요">
+<meta name="description" content="ISTP에 대한 궁금한 점을 자유롭게 질문해보세요">
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔧</text></svg>">
     
     <!-- 폰트 및 아이콘 -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
@@ -795,7 +796,7 @@ ISTP는 논리적 실용주의자로, 다음과 같은 특징을 가지고 있�
         window.GeminiAPI = new SimpleGeminiAPI();
 
         // Gemini API 호출 함수
-        async function getGeminiResponse(message, userGender) {
+        window.getGeminiResponse = async function(message, userGender) {
             try {
                 const result = await window.GeminiAPI.generateResponse(message);
                 return result.response;
@@ -807,7 +808,7 @@ ISTP는 논리적 실용주의자로, 다음과 같은 특징을 가지고 있�
     </script>
     <script>
         // Gemini API 호출 함수
-        async function getGeminiResponse(message, userGender) {
+        window.getGeminiResponse = async function(message, userGender) {
             try {
                 if (window.GeminiAPI) {
                     const result = await window.GeminiAPI.generateResponse(message);

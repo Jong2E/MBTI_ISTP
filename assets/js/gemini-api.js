@@ -2,8 +2,17 @@
 
 class GeminiAPIService {
   constructor() {
-    this.apiKey = CONFIG.API.GEMINI_API_KEY;
-    this.baseUrl = CONFIG.API.GEMINI_API_URL;
+    // 안전한 전역 폴백: CONFIG/Utils가 없을 경우 최소한의 기본값 사용
+    const DefaultConfig = {
+      API: {
+        GEMINI_API_URL: '/api/chat',
+        GEMINI_API_KEY: '',
+      },
+      DEBUG: { ENABLE_CONSOLE_LOG: true, ENABLE_API_MOCK: true }
+    };
+    const GlobalConfig = (typeof window !== 'undefined' && window.CONFIG) ? window.CONFIG : DefaultConfig;
+    this.apiKey = GlobalConfig.API.GEMINI_API_KEY;
+    this.baseUrl = GlobalConfig.API.GEMINI_API_URL;
     this.isOnline = false;
     this.requestCount = 0;
     
@@ -89,7 +98,8 @@ class GeminiAPIService {
       };
 
     } catch (error) {
-      Utils.error('Firebase Function Error:', error);
+      const Logger = (typeof window !== 'undefined' && window.Utils) ? window.Utils : console;
+      Logger.error('Firebase Function Error:', error);
       throw error;
     }
   }
@@ -98,19 +108,23 @@ class GeminiAPIService {
   async generateResponse(userMessage) {
     try {
       // 개발/테스트 모드가 아닌 경우 Firebase Functions 사용
-      if (!CONFIG.DEBUG.ENABLE_API_MOCK) {
-        Utils.log('Using Firebase Functions (Gemini API)');
+      const GlobalConfig = (typeof window !== 'undefined' && window.CONFIG) ? window.CONFIG : { DEBUG: { ENABLE_API_MOCK: true } };
+      if (!GlobalConfig.DEBUG.ENABLE_API_MOCK) {
+        const Logger = (typeof window !== 'undefined' && window.Utils) ? window.Utils : console;
+      Logger.log('Using Firebase Functions (Gemini API)');
         return await this.callGeminiAPI(userMessage);
       } else {
         // 개발/테스트용 모의 응답 시스템 사용
-        Utils.log('Using mock response system (development mode)');
+        const Logger = (typeof window !== 'undefined' && window.Utils) ? window.Utils : console;
+      Logger.log('Using mock response system (development mode)');
         return await this.generateMockResponse(userMessage);
       }
     } catch (error) {
-      Utils.error('Response generation failed:', error);
+      const Logger = (typeof window !== 'undefined' && window.Utils) ? window.Utils : console;
+      Logger.error('Response generation failed:', error);
       
       // 오류 발생 시 모의 응답으로 폴백
-      if (error.message.includes('API_ERROR') || error.message.includes('fetch')) {
+      if ((error && typeof error.message === 'string') && (error.message.includes('API_ERROR') || error.message.includes('fetch'))) {
         Utils.log('Falling back to mock response due to Firebase Function issue');
         return await this.generateMockResponse(userMessage);
       }
@@ -122,15 +136,14 @@ class GeminiAPIService {
   // 모의 응답 생성 시스템
   async generateMockResponse(userMessage) {
     // 지연시간 시뮬레이션
-    await new Promise(resolve => 
-      setTimeout(resolve, Utils.randomDelay(1000, 3000))
-    );
+    const Random = (typeof window !== 'undefined' && window.Utils && window.Utils.randomDelay) ? window.Utils : { randomDelay: (a,b)=>Math.floor(Math.random()*(b-a+1))+a };
+    await new Promise(resolve => setTimeout(resolve, Random.randomDelay(1000, 3000)));
 
     const category = this.categorizeQuestion(userMessage);
     let response = this.getMockResponseByCategory(category, userMessage);
     
     // 개인화 적용
-    if (PersonalizationManager) {
+    if (typeof PersonalizationManager !== 'undefined' && PersonalizationManager) {
       response = PersonalizationManager.personalizeResponse(response);
     }
     
@@ -161,7 +174,7 @@ class GeminiAPIService {
   // 카테고리별 모의 응답 생성
   getMockResponseByCategory(category, userMessage) {
     // 개인화 정보 가져오기
-    const userGender = PersonalizationManager?.userGender || null;
+    const userGender = (typeof PersonalizationManager !== 'undefined' && PersonalizationManager?.userGender) ? PersonalizationManager.userGender : null;
     
     const responses = {
       basic: () => {

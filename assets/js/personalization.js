@@ -1,5 +1,12 @@
 /* ===== 개인화 및 성별 기반 응답 시스템 ===== */
 
+// 안전한 전역 폴백: Utils가 아직 정의되지 않았다면 간단한 로거 제공
+const Utils = (typeof window !== 'undefined' && window.Utils) ? window.Utils : {
+  log: (...args) => { try { console.log('[ISTP Bot]', ...args); } catch (_) {} },
+  error: (...args) => { try { console.error('[ISTP Bot Error]', ...args); } catch (_) {} }
+};
+
+
 class PersonalizationService {
   constructor() {
     this.userGender = null;

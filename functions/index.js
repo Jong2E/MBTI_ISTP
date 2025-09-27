@@ -1,6 +1,10 @@
-// Firebase Functions - ISTP 챗봇 Gemini API 프록시
+// Firebase Functions - ISTP 챗봇 Gemini API 프록시 (최신 방식)
 const functions = require('firebase-functions');
 const cors = require('cors')({origin: true});
+
+// 최신 환경변수 방식 사용
+const { defineString } = require('firebase-functions/params');
+const geminiApiKey = defineString('GEMINI_API_KEY');
 
 // Gemini API를 안전하게 호출하는 Cloud Function
 exports.chat = functions
@@ -27,11 +31,11 @@ exports.chat = functions
           return;
         }
 
-        // Firebase Functions 환경변수에서 API 키 가져오기
-        const apiKey = functions.config().gemini.api_key;
+        // 환경변수에서 API 키 가져오기 (최신 방식)
+        const apiKey = geminiApiKey.value();
         
         if (!apiKey) {
-          console.error('Gemini API key not configured');
+          console.error('GEMINI_API_KEY environment variable not set');
           res.status(500).json({
             error: 'Server Configuration Error',
             message: 'API key not configured. Please contact administrator.'
@@ -103,7 +107,7 @@ exports.chat = functions
           res.status(response.status).json({
             error: 'Gemini API Error',
             message: responseData.error?.message || 'Unknown API error',
-            details: functions.config().env === 'development' ? responseData : undefined
+            details: process.env.NODE_ENV === 'development' ? responseData : undefined
           });
           return;
         }
@@ -140,7 +144,7 @@ exports.chat = functions
         res.status(500).json({
           error: 'Internal Server Error',
           message: 'An unexpected error occurred',
-          details: functions.config().env === 'development' ? error.message : undefined
+          details: process.env.NODE_ENV === 'development' ? error.message : undefined
         });
       }
     });

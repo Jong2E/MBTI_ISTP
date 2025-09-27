@@ -653,33 +653,158 @@
 
     <!-- JavaScript -->
     <script>
-        // 필수 CONFIG와 Utils 정의 (인라인)
+        // ===== 완전한 CONFIG 정의 =====
         const CONFIG = {
-            DEBUG: {
-                ENABLE_API_MOCK: false,
-                ENABLE_CONSOLE_LOG: true
-            }
+          API: {
+            GEMINI_API_URL: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
+            GEMINI_API_KEY: '',
+            MAX_RETRIES: 3,
+            TIMEOUT: 30000,
+            MAX_TOKENS: 1000,
+            TEMPERATURE: 0.7
+          },
+          UI: {
+            TYPING_DELAY: 50,
+            TYPING_MIN_DELAY: 1000,
+            TYPING_MAX_DELAY: 3000,
+            ANIMATION_DURATION: 300,
+            LOADING_DURATION: 2000,
+            MAX_MESSAGE_LENGTH: 500,
+            AUTO_SCROLL_DELAY: 100,
+            AUTO_HIDE_PANEL_DELAY: 10000,
+            QUICK_ACTIONS_SHOW_DELAY: 3000
+          },
+          BOT: {
+            NAME: 'ISTP 전문가',
+            PERSONALITY: 'analytical'
+          },
+          DEBUG: {
+            ENABLE_CONSOLE_LOG: true,
+            ENABLE_API_MOCK: false,
+            SHOW_FUNCTION_INFO: false,
+            LOG_USER_INTERACTIONS: true
+          }
         };
-        
+
+        // ===== Utils 유틸리티 함수 =====
         const Utils = {
-            log: (...args) => {
-                if (CONFIG.DEBUG.ENABLE_CONSOLE_LOG) {
-                    console.log('[ISTP Bot]', ...args);
-                }
-            },
-            error: (...args) => {
-                console.error('[ISTP Bot Error]', ...args);
+          log: (...args) => {
+            if (CONFIG.DEBUG.ENABLE_CONSOLE_LOG) {
+              console.log('[ISTP Bot]', ...args);
             }
+          },
+          error: (...args) => {
+            console.error('[ISTP Bot Error]', ...args);
+          },
+          formatTime: (date = new Date()) => {
+            return date.toLocaleTimeString('ko-KR', {
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+          },
+          truncateText: (text, maxLength) => {
+            if (text.length <= maxLength) return text;
+            return text.substring(0, maxLength - 3) + '...';
+          },
+          randomDelay: (min, max) => {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+          }
         };
-        
+
+        // ===== 간단한 PersonalizationManager =====
+        const PersonalizationManager = {
+          userGender: localStorage.getItem('userGender') || 'male',
+          
+          setUserGender: function(gender) {
+            this.userGender = gender;
+            localStorage.setItem('userGender', gender);
+          },
+          
+          personalizeResponse: function(response) {
+            return response; // 기본적으로 응답 그대로 반환
+          }
+        };
+
+        // ===== 간단한 GeminiAPI =====
+        class SimpleGeminiAPI {
+          constructor() {
+            this.requestCount = 0;
+          }
+
+          async generateResponse(userMessage) {
+            try {
+              Utils.log('Using Firebase Functions (Gemini API)');
+              
+              const requestData = {
+                message: userMessage,
+                systemPrompt: `당신은 MBTI ISTP 유형 전문가입니다. 친근하고 이해하기 쉽게 설명해주세요.`
+              };
+
+              const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+              });
+
+              const data = await response.json();
+
+              if (!response.ok) {
+                throw new Error(`API_ERROR: ${response.status} - ${data.message || 'Unknown error'}`);
+              }
+
+              if (!data.success) {
+                throw new Error('NO_RESPONSE_GENERATED');
+              }
+
+              this.requestCount++;
+              
+              return {
+                success: true,
+                response: data.response,
+                requestCount: this.requestCount
+              };
+
+            } catch (error) {
+              Utils.error('Firebase Function Error:', error);
+              
+              // 폴백 응답
+              return {
+                success: true,
+                response: `안녕하세요! 😊 ISTP에 대해 궁금한 것이 있으시면 언제든 물어보세요.
+
+ISTP는 논리적 실용주의자로, 다음과 같은 특징을 가지고 있습니다:
+
+• 뛰어난 문제 해결 능력
+• 실용적이고 현실적인 접근
+• 독립적이고 자유로운 성향  
+• 손재주가 좋고 기술적 능력 우수
+
+더 자세한 내용이 궁금하시면 말씀해 주세요! 🔧`,
+                isMock: true
+              };
+            }
+          }
+        }
+
         // 전역 변수로 설정
         window.CONFIG = CONFIG;
         window.Utils = Utils;
+        window.PersonalizationManager = PersonalizationManager;
+        window.GeminiAPI = new SimpleGeminiAPI();
+
+        // Gemini API 호출 함수
+        async function getGeminiResponse(message, userGender) {
+            try {
+                const result = await window.GeminiAPI.generateResponse(message);
+                return result.response;
+            } catch (error) {
+                Utils.error('getGeminiResponse Error:', error);
+                return `안녕하세요! 😊 ISTP에 대해 궁금한 것이 있으시면 언제든 물어보세요!`;
+            }
+        }
     </script>
-    <script src="../assets/js/config.js"></script>
-    <script src="../assets/js/istp-knowledge-base.js"></script>
-    <script src="../assets/js/personalization.js"></script>
-    <script src="../assets/js/gemini-api.js"></script>
     <script>
         // Gemini API 호출 함수
         async function getGeminiResponse(message, userGender) {

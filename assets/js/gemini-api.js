@@ -50,7 +50,7 @@ class GeminiAPIService {
     return true;
   }
 
-  // Netlify Function을 통한 안전한 API 호출
+  // Firebase Functions를 통한 안전한 API 호출
   async callGeminiAPI(userMessage) {
     const requestData = {
       message: userMessage,
@@ -58,7 +58,7 @@ class GeminiAPIService {
     };
 
     try {
-      // Netlify Function 호출 (/api/chat -> /.netlify/functions/chat)
+      // Firebase Function 호출 (/api/chat)
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: {
@@ -84,11 +84,12 @@ class GeminiAPIService {
         response: data.response,
         requestCount: this.requestCount,
         timestamp: data.timestamp,
-        usage: data.usage
+        usage: data.usage,
+        region: data.region
       };
 
     } catch (error) {
-      Utils.error('Netlify Function Error:', error);
+      Utils.error('Firebase Function Error:', error);
       throw error;
     }
   }
@@ -96,9 +97,9 @@ class GeminiAPIService {
   // 메인 응답 생성 함수
   async generateResponse(userMessage) {
     try {
-      // 개발/테스트 모드가 아닌 경우 Netlify Function 사용
+      // 개발/테스트 모드가 아닌 경우 Firebase Functions 사용
       if (!CONFIG.DEBUG.ENABLE_API_MOCK) {
-        Utils.log('Using Netlify Function (Gemini API)');
+        Utils.log('Using Firebase Functions (Gemini API)');
         return await this.callGeminiAPI(userMessage);
       } else {
         // 개발/테스트용 모의 응답 시스템 사용
@@ -110,7 +111,7 @@ class GeminiAPIService {
       
       // 오류 발생 시 모의 응답으로 폴백
       if (error.message.includes('API_ERROR') || error.message.includes('fetch')) {
-        Utils.log('Falling back to mock response due to API issue');
+        Utils.log('Falling back to mock response due to Firebase Function issue');
         return await this.generateMockResponse(userMessage);
       }
       

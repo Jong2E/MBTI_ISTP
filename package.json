@@ -1,18 +1,22 @@
 {
   "name": "istp-chatbot",
   "version": "1.0.0",
-  "description": "MBTI ISTP 성격 유형 전문 AI 챗봇",
+  "description": "MBTI ISTP 성격 유형 전문 AI 챗봇 - Firebase 기반",
   "main": "index.html",
   "scripts": {
-    "dev": "netlify dev",
-    "build": "echo 'Static site - no build needed'",
-    "deploy": "netlify deploy --prod"
+    "dev": "firebase emulators:start",
+    "build": "echo 'Static site hosted on Firebase'",
+    "deploy": "firebase deploy",
+    "deploy:hosting": "firebase deploy --only hosting",
+    "deploy:functions": "firebase deploy --only functions",
+    "serve": "firebase serve",
+    "functions:install": "cd functions && npm install"
   },
-  "keywords": ["mbti", "istp", "chatbot", "ai", "personality"],
+  "keywords": ["mbti", "istp", "chatbot", "ai", "personality", "firebase"],
   "author": "Jong2E",
   "license": "MIT",
   "devDependencies": {
-    "netlify-cli": "^17.0.0"
+    "firebase-tools": "^13.0.0"
   },
   "engines": {
     "node": ">=18.0.0"

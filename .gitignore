@@ -9,9 +9,15 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Netlify
-.netlify/
-functions-serve/
+# Firebase
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+.firebaserc.local
+
+# Functions node_modules
+functions/node_modules/
+functions/firebase-debug.log
 
 # 로그 파일
 logs/

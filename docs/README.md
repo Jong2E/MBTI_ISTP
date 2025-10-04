@@ -74,16 +74,17 @@ MBTI ISTP 성격 유형에 특화된 AI 챗봇으로, 게임과 같은 단계별
 
 ```
 ISTP-ChatBot/
-├── landing.html          # 게임 시작 페이지
-├── gender-selection.html # 성별 선택 페이지 (캐릭터 미리보기)
-├── chat.html            # 채팅 인터페이스 (원형 아바타)
-├── js/
-│   ├── gemini-api.js    # Google Gemini API 연동
-│   ├── personalization.js # 성별별 개인화 데이터
-│   ├── istp-knowledge-base.js # ISTP 지식 베이스
-│   └── ...
-├── css/                 # 스타일 시트 (인라인으로 최적화)
-└── README.md           # 프로젝트 문서
+├── public/
+│   ├── index.html            # 초기 진입 및 리디렉션
+│   ├── pages/                # landing, gender selection, chat 화면
+│   └── assets/               # CSS, JS, 이미지 등 프런트 자산
+├── src/
+│   ├── app.module.ts         # NestJS ServeStatic 설정
+│   └── main.ts               # NestJS 부트스트랩 엔트리
+├── package.json              # NestJS + TypeScript 구성
+├── tsconfig.json             # TypeScript 컴파일 옵션
+└── docs/
+    └── README.md             # 프로젝트 문서
 ```
 
 ## 🔥 혁신적 기능
@@ -130,6 +131,7 @@ ISTP-ChatBot/
 
 ## 🔧 개발 환경
 
+- **Backend**: NestJS (ServeStaticModule) 기반 정적 자산 제공
 - **Frontend**: HTML5, CSS3, Vanilla JavaScript
 - **AI API**: Google Gemini Pro
 - **Storage**: localStorage (클라이언트 사이드)
@@ -142,6 +144,24 @@ ISTP-ChatBot/
 - **이미지 최적화**: 외부 CDN 사용으로 빠른 로딩
 - **지연 로딩**: 필요 시점에만 리소스 로드
 - **캐싱 전략**: localStorage 활용한 사용자 설정 유지
+
+## 🛠 NestJS 서버로 실행하기
+
+1. 저장소 루트에서 의존성을 설치합니다.
+   ```bash
+   npm install
+   ```
+2. 개발 서버를 실행하여 정적 자산을 제공합니다.
+   ```bash
+   npm run start:dev
+   ```
+3. 프로덕션 빌드는 다음 명령으로 생성할 수 있습니다.
+   ```bash
+   npm run build
+   npm start
+   ```
+
+NestJS의 `ServeStaticModule`이 `public/` 폴더를 루트에 매핑하므로 기존 HTML/CSS/JS 자산은 경로 변경 없이 그대로 렌더링됩니다.
 
 ---
 
